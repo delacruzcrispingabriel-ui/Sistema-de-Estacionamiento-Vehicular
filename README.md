@@ -1,58 +1,63 @@
 # BoxPark
 
-BoxPark es un proyecto universitario de gestión de estacionamiento vehicular. Su objetivo es que el operador pueda registrar entradas y salidas, localizar vehículos, cobrar por el tiempo de estadía y registrar su jornada de trabajo.
-
-## Estado del proyecto
-
-La primera versión es una maqueta interactiva en HTML con datos ficticios. La aplicación con Spring Boot y MySQL está planificada.
+Sistema web universitario de gestión de estacionamiento. Registra vehículos y jornadas, asigna plazas, calcula cobros por tiempo y genera boletas internas imprimibles. El panel resume ingresos, ocupación y estadías prolongadas.
 
 ## Módulos
 
-| Módulo | Funciones previstas |
+| Módulo | Funciones |
 | --- | --- |
-| Mapa y estadías | Registrar entradas y salidas, generar un código por visita y asignar una plaza compatible. El croquis final tendrá al menos 20 plazas identificadas por fila y número, como A-03. |
-| Vehículos | Agregar, buscar, editar y desactivar registros. Guardar placa, categoría, marca, modelo y color. |
-| Tarifario | Configurar la tarifa por tipo de vehículo. La tarifa inicial de referencia es S/ 1.00 por hora. |
-| Cobros y boletas | Calcular el importe proporcional al tiempo, registrar el pago y generar una boleta interna de demostración. |
-| Empleados y asistencia | Gestionar el acceso del personal y registrar el inicio y el fin de cada jornada. |
-| Panel e historial | Consultar ingresos, ocupación, vehículos con mayor permanencia y movimientos anteriores. |
+| Panel | Ingresos del día, ocupación y vehículos con mayor permanencia. |
+| Mapa y estadías | Croquis interactivo de 24 plazas, compatibilidad por tamaño y códigos de estadía. |
+| Vehículos | Alta, búsqueda, edición, desactivación y reactivación del catálogo. |
+| Tarifario | Cinco categorías con tarifa inicial de S/ 1.00 por hora. Edición para administradores. |
+| Cobros y boletas | Salida, pago con efectivo, Yape, Plin o tarjeta, vuelto y comprobante imprimible. |
+| Asistencia y empleados | Apertura y cierre de jornadas. Alta y gestión de acceso para administradores. |
+| Historial | Consulta de estadías por placa, código, plaza o fecha. |
 
-## Cómo probar la maqueta
+## Instalación local
 
-1. Cuando el archivo esté en el repositorio, descarga `docs/maqueta/BoxPark.html`.
-2. Ábrelo en un navegador y pulsa **Ingresar a BoxPark**. Los datos de acceso ya están rellenados.
-3. Selecciona una plaza ocupada, registra un cobro y abre la boleta desde **Cobros y boletas**.
+1. Instala JDK 21 o compatible y MySQL 8.4. Abre la carpeta que contiene `pom.xml` en Apache NetBeans.
+2. Abre [database/boxpark.sql](database/boxpark.sql) en MySQL Workbench y ejecútalo con una cuenta que tenga permiso para crear tablas. El script crea la base, las tablas y los datos ficticios. Se puede volver a ejecutar sobre la misma versión sin borrar registros.
+3. Usa una cuenta de MySQL con acceso de lectura y escritura a `boxpark`. Puedes crearla con una cuenta administradora si todavía no existe:
 
-La maqueta se ejecuta en el navegador. Los cambios de demostración se reinician al recargarla.
+   ```sql
+   CREATE USER 'boxpark_app'@'localhost' IDENTIFIED BY 'REEMPLAZA_CON_TU_CLAVE';
+   GRANT SELECT, INSERT, UPDATE, DELETE ON boxpark.* TO 'boxpark_app'@'localhost';
+   ```
 
-## Ejemplo de cobro
+4. Crea `config/application.properties` al lado de `pom.xml`, desde donde se ejecutará Maven. Git ignora ese archivo.
 
-Si una miniván ingresa a las 10:15 y sale a las 11:45, su estadía dura 90 minutos. Con una tarifa de S/ 1.00 por hora, el importe es **S/ 1.50**. Al confirmar el pago, la estadía se cierra, la plaza queda libre y se genera la boleta interna.
+   ```properties
+   spring.datasource.url=jdbc:mysql://localhost:3306/boxpark
+   spring.datasource.username=boxpark_app
+   spring.datasource.password=REEMPLAZA_CON_TU_CLAVE
+   server.port=8081
+   ```
 
-## Tecnologías previstas
+5. En NetBeans, ejecuta el objetivo Maven `spring-boot:run`. También puedes empaquetarlo con `./mvnw package` en Linux o `mvnw.cmd package` en Windows y ejecutar `java -jar target/boxpark-0.0.1-SNAPSHOT.war` desde la raíz. Abre [localhost:8081/login](http://localhost:8081/login).
 
-Java, Spring Boot, Spring MVC, Spring Data JPA, JSP, HTML, CSS, JavaScript, MySQL y Maven. El proyecto se abrirá en Apache NetBeans y se empaquetará como WAR ejecutable con Tomcat integrado.
+### Cuentas web de demostración
 
-## Estructura prevista
+| Usuario | Contraseña | Rol |
+| --- | --- | --- |
+| `admin` | `BoxPark!2026` | Administrador |
+| `operador` | `Operador!2026` | Operador |
 
-```text
-boxpark/
-├── README.md
-├── .gitignore
-├── pom.xml
-├── src/
-├── database/
-│   └── boxpark.sql
-└── docs/
-    ├── maqueta/
-    │   └── BoxPark.html
-    └── capturas/
-```
+## Recorrido de demostración
 
-## Instalación de la aplicación
+1. Inicia la jornada en **Asistencia**.
+2. Registra un vehículo en **Vehículos** o selecciona una de las placas de ejemplo.
+3. En **Mapa y estadías**, asigna una plaza compatible. Usa `A-01` para motos o `D-04` para una miniván.
+4. Busca el vehículo por placa o consulta su código en el plano. Luego abre **Cobros y boletas**, registra la salida y consulta la boleta.
+5. Revisa los ingresos en **Inicio** y finaliza tu jornada.
 
-Cuando esté disponible la versión Spring Boot, se necesitará un JDK compatible con el proyecto y un servidor MySQL. La instalación consistirá en importar `database/boxpark.sql`, configurar `DB_URL`, `DB_USER` y `DB_PASSWORD` en el entorno, y ejecutar el WAR generado por Maven. El script SQL de entrega incluirá únicamente datos ficticios.
+La estadía conserva la tarifa de entrada. El total se calcula por segundo y se redondea a céntimos. Una visita de 90 minutos a S/ 1.00 por hora cuesta S/ 1.50. El pago y el cierre de la estadía se guardan juntos. La boleta es un comprobante interno académico.
 
-## Integrantes
+## Estructura
 
-Completar con los nombres del equipo, el curso y las responsabilidades.
+- `src/main/java/com/boxpark/app` contiene los controladores Spring MVC, el acceso por sesión y el servicio transaccional.
+- `src/main/webapp/WEB-INF` contiene las páginas JSP, los fragmentos y las etiquetas reutilizables.
+- `src/main/resources/static/assets` contiene CSS, JavaScript y el fondo del login.
+- `database/boxpark.sql` contiene el esquema y los datos iniciales.
+
+El proyecto usa Spring Boot 4.2, Spring MVC, JSP/JSTL, MySQL Connector/J y Maven. Spring configura el `DataSource` y el servicio ejecuta consultas parametrizadas mediante `JdbcTemplate`.
