@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 <section class="card receipt">
     <div class="row"><div><p class="eyebrow">BoxPark · Proyecto universitario</p><h2>BP-${receipt.id}</h2></div><button class="button" type="button" data-print>Imprimir</button></div>
     <p class="muted">Comprobante interno de demostración.</p>

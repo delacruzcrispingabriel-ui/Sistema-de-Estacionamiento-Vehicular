@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 <section class="card row">
     <div><h2>${onShift ? 'Jornada en curso' : 'Sin jornada abierta'}</h2><p class="muted">Marca tu entrada al iniciar y tu salida al terminar.</p></div>
     <form method="post" action="<c:url value='/asistencia'/>"><bp:csrf/><button class="button" name="start" value="${not onShift}">${onShift ? 'Finalizar jornada' : 'Iniciar jornada'}</button></form>

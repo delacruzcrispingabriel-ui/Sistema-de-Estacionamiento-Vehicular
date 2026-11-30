@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 <section class="welcome">
     <div><p class="eyebrow">Panel operativo</p><h1>Bienvenido, <c:out value="${requestScope.employee.display_name}"/></h1><p>Así está funcionando el estacionamiento hoy.</p></div>
     <a class="button" href="<c:url value='/mapa'/>#entrada">Registrar entrada</a>

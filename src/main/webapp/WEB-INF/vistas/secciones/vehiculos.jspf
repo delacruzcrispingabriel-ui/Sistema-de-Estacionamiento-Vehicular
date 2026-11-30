@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 <div class="split catalogue">
 <section class="card"><h2>Catálogo de vehículos</h2>
 <form class="search" action="<c:url value='/vehiculos'/>">

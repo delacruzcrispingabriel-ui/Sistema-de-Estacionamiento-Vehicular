@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 <section class="card"><h2>Movimientos del estacionamiento</h2>
 <form class="search" action="<c:url value='/historial'/>">
     <label>Buscar por placa, código, plaza o fecha<input type="search" name="q" value="<c:out value='${q}'/>" placeholder="Ej. AAA-001, C-03"></label>

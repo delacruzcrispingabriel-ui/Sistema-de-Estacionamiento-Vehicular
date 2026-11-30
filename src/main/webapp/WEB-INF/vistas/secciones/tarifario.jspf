@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 <section class="card"><h2>Importe por hora</h2><p class="muted">El cobro se prorratea por segundo. Cada estadía conserva la tarifa vigente al ingresar.</p>
 <div class="tiles rate-tiles">
 <c:forEach var="rate" items="${rates}">
