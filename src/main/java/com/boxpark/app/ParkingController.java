@@ -1,6 +1,7 @@
 package com.boxpark.app;
 
 import java.math.BigDecimal;
+import java.util.Map;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,6 +14,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 class ParkingController {
+    private static final Map<String, String> RATE_IMAGES = Map.of(
+            "Moto", "/assets/vehiculos/moto.png",
+            "Auto", "/assets/vehiculos/auto.png",
+            "Taxi", "/assets/vehiculos/taxi.png",
+            "Miniván", "/assets/vehiculos/minivan.png",
+            "Camioneta", "/assets/vehiculos/camioneta.png");
     private final ParkingService parking;
 
     ParkingController(ParkingService parking) {
@@ -83,6 +90,7 @@ class ParkingController {
     @GetMapping("/tarifario")
     String rates(Model model) {
         model.addAttribute("rates", parking.rates());
+        model.addAttribute("rateImages", RATE_IMAGES);
         return page(model, "tarifario", "Tarifario");
     }
 

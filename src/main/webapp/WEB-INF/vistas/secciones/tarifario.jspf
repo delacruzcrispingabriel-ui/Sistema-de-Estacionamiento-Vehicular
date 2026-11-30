@@ -3,6 +3,10 @@
 <div class="tiles rate-tiles">
 <c:forEach var="rate" items="${rates}">
     <article><h3><c:out value="${rate.vehicle_type}"/></h3><p><bp:money value="${rate.hourly}"/> / hora</p>
+        <c:if test="${not empty rateImages[rate.vehicle_type]}">
+            <img class="rate-image" src="<c:url value='${rateImages[rate.vehicle_type]}'/>"
+                 alt="<c:out value='${rate.vehicle_type}'/> de referencia" width="420" height="160">
+        </c:if>
         <c:if test="${requestScope.admin}">
             <form class="fields" method="post" action="<c:url value='/tarifario'/>">
                 <bp:csrf/><input type="hidden" name="type" value="<c:out value='${rate.vehicle_type}'/>">

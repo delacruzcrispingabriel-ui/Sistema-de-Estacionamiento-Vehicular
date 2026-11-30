@@ -121,3 +121,5 @@ th { color:var(--muted) }
 .vehicle-search { display:grid }
 .vehicle-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem }
 @media (min-width:768px) { .vehicle-filters { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+
+.rate-image { display:block; width:100%; height:clamp(110px,15vw,168px); margin:.65rem 0; object-fit:contain }
