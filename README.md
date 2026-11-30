@@ -8,7 +8,7 @@ Sistema web universitario de gestión de estacionamiento. Registra vehículos y 
 | --- | --- |
 | Panel | Ingresos del día, ocupación y vehículos con mayor permanencia. |
 | Mapa y estadías | Croquis interactivo de 24 plazas, compatibilidad por tamaño y códigos de estadía. |
-| Vehículos | Alta, búsqueda, edición, desactivación y reactivación del catálogo. |
+| Vehículos | Alta, búsqueda, filtros por marca, color, tipo y estado, edición, desactivación y reactivación del catálogo. |
 | Tarifario | Cinco categorías con tarifa inicial de S/ 1.00 por hora. Edición para administradores. |
 | Cobros y boletas | Salida, pago con efectivo, Yape, Plin o tarjeta, vuelto y comprobante imprimible. |
 | Asistencia y empleados | Apertura y cierre de jornadas. Alta y gestión de acceso para administradores. |
@@ -42,6 +42,8 @@ Sistema web universitario de gestión de estacionamiento. Registra vehículos y 
 | --- | --- | --- |
 | `admin` | `BoxPark!2026` | Administrador |
 | `operador` | `Operador!2026` | Operador |
+
+También puedes entrar con `lucia.paredes`, `mateo.salas`, `camila.torres`, `diego.ramirez`, `sofia.medina` o `andres.vega`. Son cuentas de operador con contraseña de demostración `Turno!2026`. En una base existente, puedes volver a ejecutar el SQL para incorporarlas.
 
 ## Recorrido de demostración
 

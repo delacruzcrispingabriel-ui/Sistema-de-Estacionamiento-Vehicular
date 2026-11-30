@@ -104,3 +104,13 @@ ON DUPLICATE KEY UPDATE plate=vehicles.plate;
 -- Cuentas web de demostración. Cambiar las contraseñas al reutilizar la base.
 INSERT INTO employees (username,display_name,password_hash,role) VALUES ('admin','Alex Morales','79ddbd07931c1a316b1ba6cc961b9ec1:c630a53ce1b6091d976f6ba199c77a20de09a75d8a2fdad382f6d11584edd286','ADMIN') ON DUPLICATE KEY UPDATE username=employees.username;
 INSERT INTO employees (username,display_name,password_hash,role) VALUES ('operador','Valeria Rojas','e60e4f0ff8c9cbb55681ac4cc934707f:3c5bdc3711dddd3311305ad6cac139d56fd9d13c1c3402ad8e8ef200c52ca219','OPERATOR') ON DUPLICATE KEY UPDATE username=employees.username;
+
+-- Personal adicional de demostración. La contraseña inicial es Turno!2026.
+INSERT INTO employees (username,display_name,password_hash,role) VALUES
+('lucia.paredes','Lucía Paredes','d8f3d5bfc34cb3066ac1504edfddaa9f:91c9744a979b9d4d38a1c23d827ef4819211b6494acf572e5c70418da1b32e56','OPERATOR'),
+('mateo.salas','Mateo Salas','75a2ca57a80cce9616c3f0d341050f12:3d7fc4bc20336b8fae6cc6d101ffb99212ba16b5dd37f94156d48ae2733b6831','OPERATOR'),
+('camila.torres','Camila Torres','d80ff41f7cbcd562f9c2314a84abfeb5:211a316f3fc4720e10cc4ccb63e3e72afb621f8640cd18324df37541709688f6','OPERATOR'),
+('diego.ramirez','Diego Ramírez','230ae9b8a4a5619102237b748eed07b9:ad40c50c6b455bb1c7e173b8b6e55cbde9bbaacd5450398edaf32ecf5c77e054','OPERATOR'),
+('sofia.medina','Sofía Medina','62d7226b70cafd2c4c6a489a246f5095:f5be945cbf0e9cfa9d3fb35c515bb94929aaf252015fd3f5771fac2ae3e29e41','OPERATOR'),
+('andres.vega','Andrés Vega','5557e042ee7de4fa012502ecd744d1c9:5ee73cf774a97db10e47b3aabb730954a11314173ec604e88948e9b6d47d92dd','OPERATOR')
+ON DUPLICATE KEY UPDATE username=employees.username;
