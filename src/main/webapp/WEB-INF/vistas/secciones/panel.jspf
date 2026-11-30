@@ -1,0 +1,29 @@
+<section class="welcome">
+    <div><p class="eyebrow">Panel operativo</p><h1>Bienvenido, <c:out value="${requestScope.employee.display_name}"/></h1><p>Así está funcionando el estacionamiento hoy.</p></div>
+    <a class="button" href="<c:url value='/mapa'/>#entrada">Registrar entrada</a>
+</section>
+<div class="metrics">
+    <article class="card"><small>Ingresos de hoy</small><strong><bp:money value="${summary.revenue}"/></strong><span>${summary.payments} cobros</span></article>
+    <article class="card"><small>Vehículos dentro</small><strong>${summary.occupied}</strong><span>Estadías activas</span></article>
+    <article class="card"><small>Plazas disponibles</small><strong>${summary.capacity - summary.occupied}</strong><span>De ${summary.capacity} operativas</span></article>
+    <article class="card"><small>Ocupación</small><strong><fmt:formatNumber value="${summary.capacity eq 0 ? 0 : summary.occupied div summary.capacity}" type="percent"/></strong><span>Plazas en uso</span></article>
+</div>
+<div class="split">
+    <section class="card"><div class="row"><h2>Croquis</h2><a href="<c:url value='/mapa'/>">Ver plano</a></div><bp:map spots="${spots}"/></section>
+    <section class="card"><h2>Mayor tiempo estacionado</h2>
+        <c:if test="${empty stays}"><p class="muted">Todavía no hay vehículos estacionados.</p></c:if>
+        <ul class="rank">
+            <c:forEach var="stay" items="${stays}">
+                <li><div><strong><c:out value="${stay.plate}"/></strong><small>${stay.spot_code} · <c:out value="${stay.vehicle_type}"/></small></div><b><bp:duration seconds="${stay.seconds}"/></b></li>
+            </c:forEach>
+        </ul>
+    </section>
+</div>
+<section class="card"><h2>Módulos</h2><div class="tiles">
+    <a href="<c:url value='/mapa'/>">Mapa y estadías<small>Movimientos y plazas</small></a>
+    <a href="<c:url value='/vehiculos'/>">Vehículos<small>Catálogo y búsqueda</small></a>
+    <a href="<c:url value='/tarifario'/>">Tarifario<small>Precios por categoría</small></a>
+    <a href="<c:url value='/cobros'/>">Cobros y boletas<small>Salidas y comprobantes</small></a>
+    <a href="<c:url value='/asistencia'/>">Asistencia<small>Control de jornadas</small></a>
+    <a href="<c:url value='/historial'/>">Historial<small>Consulta de estadías</small></a>
+</div></section>

@@ -1,0 +1,10 @@
+<section class="card row">
+    <div><h2>${onShift ? 'Jornada en curso' : 'Sin jornada abierta'}</h2><p class="muted">Marca tu entrada al iniciar y tu salida al terminar.</p></div>
+    <form method="post" action="<c:url value='/asistencia'/>"><bp:csrf/><button class="button" name="start" value="${not onShift}">${onShift ? 'Finalizar jornada' : 'Iniciar jornada'}</button></form>
+</section>
+<section class="card"><h2>Registro de jornadas</h2><div class="table-wrap"><table>
+    <thead><tr><th>Empleado</th><th>Inicio</th><th>Fin</th><th>Duración</th></tr></thead><tbody>
+    <c:forEach var="shift" items="${shifts}"><tr><td><c:out value="${shift.display_name}"/></td><td><bp:date value="${shift.started_at}"/></td><td><c:choose><c:when test="${empty shift.ended_at}">En curso</c:when><c:otherwise><bp:date value="${shift.ended_at}"/></c:otherwise></c:choose></td><td><bp:duration seconds="${shift.seconds}"/></td></tr></c:forEach>
+    <c:if test="${empty shifts}"><tr><td colspan="4">Sin jornadas registradas.</td></tr></c:if>
+    </tbody>
+</table></div></section>

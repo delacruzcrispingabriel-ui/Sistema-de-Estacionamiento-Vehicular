@@ -1,0 +1,17 @@
+<section class="card"><h2>Registrar salida y cobro</h2><p class="muted">El total se actualiza al confirmar. Deja en blanco el importe recibido si el pago es exacto.</p>
+<form class="fields checkout" method="post" action="<c:url value='/cobros'/>">
+    <bp:csrf/>
+    <label>Estadía<select name="stay" required><option value="">Selecciona una estadía</option>
+        <c:forEach var="stay" items="${stays}"><option value="${stay.id}" ${selectedStay eq stay.id ? 'selected' : ''}>EST-${stay.id} · <c:out value="${stay.plate}"/> · ${stay.spot_code} · S/ ${stay.estimate} aprox.</option></c:forEach>
+    </select></label>
+    <label>Medio de pago<select name="method"><c:forEach var="method" items="${methods}"><option>${method}</option></c:forEach></select></label>
+    <label>Recibido (S/)<input name="tendered" type="number" min="0" max="99999999.99" step="0.01" placeholder="Pago exacto"></label>
+    <button class="button" ${empty stays ? 'disabled' : ''}>Confirmar pago</button>
+</form></section>
+<section class="card"><h2>Boletas emitidas</h2><div class="table-wrap"><table>
+<thead><tr><th>Boleta</th><th>Placa</th><th>Pago</th><th>Medio</th><th>Total</th></tr></thead><tbody>
+<c:forEach var="payment" items="${payments}">
+    <tr><td><a href="<c:url value='/boletas/${payment.payment_id}'/>">BP-${payment.payment_id}</a></td><td><c:out value="${payment.plate}"/></td><td><bp:date value="${payment.paid_at}"/></td><td>${payment.method}</td><td><bp:money value="${payment.total}"/></td></tr>
+</c:forEach>
+<c:if test="${empty payments}"><tr><td colspan="5">Aún no hay pagos registrados.</td></tr></c:if>
+</tbody></table></div></section>

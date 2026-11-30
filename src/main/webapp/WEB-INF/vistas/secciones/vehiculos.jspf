@@ -1,0 +1,31 @@
+<div class="split catalogue">
+<section class="card"><h2>Catálogo de vehículos</h2>
+<form class="search" action="<c:url value='/vehiculos'/>">
+    <label>Buscar por placa, modelo, plaza o código<input type="search" name="q" value="<c:out value='${q}'/>"></label>
+    <button class="button secondary">Buscar</button>
+</form>
+<div class="table-wrap"><table>
+<thead><tr><th>Placa</th><th>Vehículo</th><th>Ubicación</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+<c:forEach var="v" items="${vehicles}">
+    <c:url var="edit" value="/vehiculos"><c:param name="editar" value="${v.id}"/></c:url>
+    <tr><td><strong><c:out value="${v.plate}"/></strong></td>
+        <td><c:out value="${v.make}"/> <c:out value="${v.model}"/><small><c:out value="${v.vehicle_type}"/> · <c:out value="${v.color}"/></small></td>
+        <td><c:out value="${empty v.spot_code ? 'Fuera' : v.spot_code}"/><c:if test="${not empty v.stay_id}"><small>EST-${v.stay_id}</small></c:if></td>
+        <td>${v.enabled ? 'Activo' : 'Inactivo'}</td>
+        <td><div class="inline"><a href="${edit}#ficha">Editar</a>
+            <form method="post" action="<c:url value='/vehiculos/estado'/>"><bp:csrf/><input type="hidden" name="id" value="${v.id}"><button class="text-button" name="enabled" value="${not v.enabled}">${v.enabled ? 'Desactivar' : 'Reactivar'}</button></form>
+        </div></td></tr>
+</c:forEach>
+<c:if test="${empty vehicles}"><tr><td colspan="5">Sin vehículos para la búsqueda.</td></tr></c:if>
+</tbody></table></div></section>
+<section class="card" id="ficha"><div class="row"><h2>${empty editing ? 'Agregar vehículo' : 'Editar vehículo'}</h2><c:if test="${not empty editing}"><a href="<c:url value='/vehiculos'/>">Cancelar</a></c:if></div>
+<form class="fields" method="post" action="<c:url value='/vehiculos/guardar'/>">
+    <bp:csrf/><input type="hidden" name="id" value="${empty editing ? 0 : editing.id}">
+    <label>Placa<input name="plate" maxlength="12" value="<c:out value='${editing.plate}'/>" required></label>
+    <label>Categoría<select name="type" required><c:forEach var="rate" items="${rates}"><option ${rate.vehicle_type eq editing.vehicle_type ? 'selected' : ''}><c:out value="${rate.vehicle_type}"/></option></c:forEach></select></label>
+    <div class="columns"><label>Marca<input name="make" maxlength="50" value="<c:out value='${editing.make}'/>" required></label><label>Modelo<input name="model" maxlength="50" value="<c:out value='${editing.model}'/>" required></label></div>
+    <label>Color<input name="color" maxlength="40" value="<c:out value='${editing.color}'/>" required></label>
+    <label>Observaciones<textarea name="notes" maxlength="250" rows="2"><c:out value="${editing.notes}"/></textarea></label>
+    <button class="button">Guardar vehículo</button>
+</form></section>
+</div>

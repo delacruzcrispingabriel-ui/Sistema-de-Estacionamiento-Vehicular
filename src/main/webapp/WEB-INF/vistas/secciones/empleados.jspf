@@ -1,0 +1,21 @@
+<div class="split">
+<section class="card"><h2>Personal</h2><div class="table-wrap"><table>
+<thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+<c:forEach var="worker" items="${employees}">
+<tr><td><c:out value="${worker.display_name}"/></td><td><c:out value="${worker.username}"/></td><td>${worker.role eq 'ADMIN' ? 'Administrador' : 'Operador'}</td><td>${worker.enabled ? 'Activo' : 'Inactivo'}</td><td>
+    <c:choose><c:when test="${worker.id eq sessionScope.employeeId}">Tu cuenta</c:when><c:otherwise>
+        <form method="post" action="<c:url value='/empleados/estado'/>"><bp:csrf/><input type="hidden" name="id" value="${worker.id}"><button class="text-button" name="enabled" value="${not worker.enabled}">${worker.enabled ? 'Desactivar' : 'Reactivar'}</button></form>
+    </c:otherwise></c:choose>
+</td></tr>
+</c:forEach>
+</tbody></table></div></section>
+<section class="card"><h2>Registrar empleado</h2>
+<form class="fields" method="post" action="<c:url value='/empleados'/>">
+    <bp:csrf/>
+    <label>Nombre completo<input name="name" maxlength="90" required></label>
+    <label>Usuario<input name="username" minlength="3" maxlength="32" required></label>
+    <label>Contraseña<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+    <label>Rol<select name="role"><option value="OPERATOR">Operador</option><option value="ADMIN">Administrador</option></select></label>
+    <button class="button">Crear cuenta</button>
+</form></section>
+</div>

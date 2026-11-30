@@ -1,0 +1,14 @@
+<section class="card"><h2>Importe por hora</h2><p class="muted">El cobro se prorratea por segundo. Cada estadía conserva la tarifa vigente al ingresar.</p>
+<div class="tiles rate-tiles">
+<c:forEach var="rate" items="${rates}">
+    <article><h3><c:out value="${rate.vehicle_type}"/></h3><p><bp:money value="${rate.hourly}"/> / hora</p>
+        <c:if test="${requestScope.admin}">
+            <form class="fields" method="post" action="<c:url value='/tarifario'/>">
+                <bp:csrf/><input type="hidden" name="type" value="<c:out value='${rate.vehicle_type}'/>">
+                <label>Nueva tarifa (S/)<input name="hourly" type="number" min="0.01" max="999.99" step="0.01" value="${rate.hourly}" required></label>
+                <button class="button secondary">Guardar tarifa</button>
+            </form>
+        </c:if>
+    </article>
+</c:forEach>
+</div></section>

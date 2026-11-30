@@ -1,0 +1,20 @@
+<section class="card receipt">
+    <div class="row"><div><p class="eyebrow">BoxPark · Proyecto universitario</p><h2>BP-${receipt.id}</h2></div><button class="button" type="button" data-print>Imprimir</button></div>
+    <p class="muted">Comprobante interno de demostración.</p>
+    <dl>
+        <dt>Estadía</dt><dd>EST-${receipt.stay_id}</dd>
+        <dt>Vehículo</dt><dd><c:out value="${receipt.plate}"/> · <c:out value="${receipt.vehicle_type}"/></dd>
+        <dt>Plaza</dt><dd>${receipt.spot_code}</dd>
+        <dt>Entrada</dt><dd><bp:date value="${receipt.entered_at}"/></dd>
+        <dt>Salida</dt><dd><bp:date value="${receipt.exited_at}"/></dd>
+        <dt>Duración</dt><dd><bp:duration seconds="${receipt.seconds}"/></dd>
+        <dt>Tarifa</dt><dd><bp:money value="${receipt.hourly}"/> / hora</dd>
+        <dt>Fecha de pago</dt><dd><bp:date value="${receipt.paid_at}"/></dd>
+        <dt>Medio</dt><dd>${receipt.method}</dd>
+        <dt>Operador</dt><dd><c:out value="${receipt.display_name}"/></dd>
+        <dt>Recibido</dt><dd><bp:money value="${receipt.tendered}"/></dd>
+        <dt>Vuelto</dt><dd><bp:money value="${receipt.change_due}"/></dd>
+        <dt><strong>Total pagado</strong></dt><dd><strong><bp:money value="${receipt.total}"/></strong></dd>
+    </dl>
+    <a href="<c:url value='/cobros'/>">Volver a cobros</a>
+</section>
