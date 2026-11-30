@@ -47,8 +47,7 @@ class ParkingController {
         model.addAttribute("rates", parking.rates());
         model.addAttribute("q", q);
         if (editar != 0) {
-            parking.vehicles("").stream().filter(row -> ((Number) row.get("id")).longValue() == editar)
-                    .findFirst().ifPresent(row -> model.addAttribute("editing", row));
+            parking.vehicle(editar).ifPresent(row -> model.addAttribute("editing", row));
         }
         return page(model, "vehiculos", "Vehículos");
     }
@@ -84,7 +83,8 @@ class ParkingController {
     }
 
     @GetMapping("/cobros")
-    String payments(Model model) {
+    String payments(@RequestParam(defaultValue = "0") long estadia, Model model) {
+        model.addAttribute("selectedStay", estadia);
         model.addAttribute("stays", parking.active());
         model.addAttribute("payments", parking.payments());
         model.addAttribute("methods", ParkingService.METHODS);

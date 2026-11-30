@@ -15,11 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 class ParkingService {
     static final List<String> METHODS = List.of("Efectivo", "Yape", "Plin", "Tarjeta");
     private static final String STAYS = """
-            SELECT s.id, v.plate, v.vehicle_type, s.spot_code, s.entered_at, s.exited_at, s.hourly,
+            SELECT s.id, s.plate, s.vehicle_type, s.spot_code, s.entered_at, s.exited_at, s.hourly,
                    TIMESTAMPDIFF(SECOND,s.entered_at,COALESCE(s.exited_at,NOW(6))) AS seconds,
                    ROUND(TIMESTAMPDIFF(SECOND,s.entered_at,COALESCE(s.exited_at,NOW(6)))*s.hourly/3600,2) AS estimate,
                    p.id AS payment_id, p.total, p.method, p.paid_at
-            FROM stays s JOIN vehicles v ON v.id=s.vehicle_id LEFT JOIN payments p ON p.stay_id=s.id
+            FROM stays s LEFT JOIN payments p ON p.stay_id=s.id
             """;
     private final JdbcTemplate db;
 
@@ -62,6 +62,10 @@ class ParkingService {
                 """);
     }
 
+    Optional<Map<String, Object>> vehicle(long id) {
+        return db.queryForList("SELECT * FROM vehicles WHERE id=?", id).stream().findFirst();
+    }
+
     List<Map<String, Object>> vehicles(String search) {
         String like = "%" + search + "%";
         return db.queryForList("""
@@ -78,7 +82,7 @@ class ParkingService {
 
     List<Map<String, Object>> history(String search) {
         return db.queryForList(STAYS + """
-                 WHERE CONCAT_WS(' ',v.plate,v.vehicle_type,s.spot_code,CONCAT('EST-',s.id),s.entered_at) LIKE ?
+                 WHERE CONCAT_WS(' ',s.plate,s.vehicle_type,s.spot_code,CONCAT('EST-',s.id),s.entered_at) LIKE ?
                  ORDER BY s.entered_at DESC LIMIT 250
                 """, "%" + search + "%");
     }
@@ -100,8 +104,8 @@ class ParkingService {
         return required(db.queryForList("""
                 SELECT p.id,p.total,p.tendered,p.tendered-p.total AS change_due,p.method,p.paid_at,
                        e.display_name,s.id AS stay_id,s.entered_at,s.exited_at,s.hourly,s.spot_code,
-                       TIMESTAMPDIFF(SECOND,s.entered_at,s.exited_at) AS seconds,v.plate,v.vehicle_type
-                FROM payments p JOIN stays s ON s.id=p.stay_id JOIN vehicles v ON v.id=s.vehicle_id
+                       TIMESTAMPDIFF(SECOND,s.entered_at,s.exited_at) AS seconds,s.plate,s.vehicle_type
+                FROM payments p JOIN stays s ON s.id=p.stay_id
                 JOIN employees e ON e.id=p.paid_by WHERE p.id=?
                 """, id), "Boleta no encontrada.");
     }
@@ -131,7 +135,7 @@ class ParkingService {
         if (!plate.matches("[A-Z0-9-]{3,12}")) {
             throw new IllegalArgumentException("Ingresa una placa de 3 a 12 caracteres.");
         }
-        if (db.queryForList("SELECT vehicle_type FROM rates WHERE vehicle_type=?", type).isEmpty()) {
+        if (!db.queryForList("SELECT vehicle_type FROM rates WHERE vehicle_type=?", String.class, type).contains(type)) {
             throw new IllegalArgumentException("Selecciona una categoría válida.");
         }
         make = field(make, 50, "marca");
@@ -187,9 +191,9 @@ class ParkingService {
         }
         try {
             db.update("""
-                    INSERT INTO stays(vehicle_id,spot_code,hourly,entered_by)
-                    SELECT ?,?,hourly,? FROM rates WHERE vehicle_type=?
-                    """, vehicleId, code, employeeId, type);
+                    INSERT INTO stays(vehicle_id,plate,vehicle_type,spot_code,hourly,entered_by)
+                    SELECT ?,?,?,?,hourly,? FROM rates WHERE vehicle_type=?
+                    """, vehicleId, vehicle.get("plate"), type, code, employeeId, type);
         } catch (DuplicateKeyException ex) {
             throw new IllegalArgumentException("La plaza o el vehículo ya tiene una estadía activa.");
         }

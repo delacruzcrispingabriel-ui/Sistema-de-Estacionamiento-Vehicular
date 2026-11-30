@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS spots (
 CREATE TABLE IF NOT EXISTS stays (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     vehicle_id BIGINT NOT NULL,
+    plate VARCHAR(12) NOT NULL,
+    vehicle_type VARCHAR(20) NOT NULL,
     spot_code VARCHAR(8) NOT NULL,
     entered_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     exited_at DATETIME(6),
@@ -57,13 +59,14 @@ CREATE TABLE IF NOT EXISTS payments (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     stay_id BIGINT NOT NULL UNIQUE,
     total DECIMAL(10,2) NOT NULL CHECK (total >= 0),
-    tendered DECIMAL(10,2) NOT NULL CHECK (tendered >= total),
+    tendered DECIMAL(10,2) NOT NULL,
     method ENUM('Efectivo','Yape','Plin','Tarjeta') NOT NULL,
     paid_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     paid_by BIGINT NOT NULL,
     FOREIGN KEY (stay_id) REFERENCES stays(id),
     FOREIGN KEY (paid_by) REFERENCES employees(id),
-    INDEX idx_payments_paid (paid_at)
+    INDEX idx_payments_paid (paid_at),
+    CHECK (tendered >= total)
 );
 
 CREATE TABLE IF NOT EXISTS shifts (
