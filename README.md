@@ -1,6 +1,21 @@
 # BoxPark
 
-Sistema web universitario de gestión de estacionamiento. Registra vehículos y jornadas, asigna plazas, calcula cobros por tiempo y genera boletas internas imprimibles. El panel resume ingresos, ocupación y estadías prolongadas.
+BoxPark es un proyecto universitario para gestionar un estacionamiento de **24 plazas**. Desde el navegador, el personal registra entradas y salidas, ubica vehículos en el croquis, cobra por tiempo y marca su asistencia.
+
+[Abrir desde otra PC](#abrir-desde-otra-pc-sin-instalar-nada) · [Instalar el servidor](#instalar-el-servidor) · [Cuentas de demostración](#cuentas-web-de-demostración)
+
+## Abrir desde otra PC sin instalar nada
+
+En la otra PC solo hace falta **un navegador**. Una computadora anfitriona ejecuta BoxPark y MySQL. Todas las computadoras que abran la misma dirección verán los mismos datos.
+
+1. En la **PC anfitriona**, inicia MySQL y BoxPark. Comprueba que abre en [localhost:8081/login](http://localhost:8081/login).
+2. Conecta ambas computadoras a la **misma red local**, por Wi-Fi o cable. En la PC anfitriona, busca su dirección **IPv4** en los detalles de la conexión de red.
+3. En la **otra PC**, abre `http://IP_DE_LA_PC_ANFITRIONA:8081/login`. Por ejemplo, si la IP de la anfitriona es `192.168.1.50`, abre `http://192.168.1.50:8081/login`.
+4. Entra con una de las [cuentas de demostración](#cuentas-web-de-demostración). Mantén la PC anfitriona encendida y deja BoxPark en ejecución durante la demostración.
+
+Si abre en la anfitriona pero la otra PC no se conecta, revisa que ambas estén en la misma red, que el firewall de la anfitriona permita el puerto **TCP 8081** en esa red privada y que BoxPark escuche en la red local. Si lo configuraste para escuchar solo en `127.0.0.1`, cambia `server.address` a `0.0.0.0` en la configuración local y reinicia. El acceso de los navegadores usa el puerto web **8081**. MySQL se queda en la anfitriona.
+
+Para compartirlo **fuera de esa red**, hace falta una instancia desplegada en un servidor accesible desde internet. GitHub contiene el código fuente y el script SQL. Para esta entrega, la opción más sencilla es hacer la demostración en la misma red.
 
 ## Módulos
 
@@ -14,9 +29,11 @@ Sistema web universitario de gestión de estacionamiento. Registra vehículos y 
 | Asistencia y empleados | Apertura y cierre de jornadas. Alta y gestión de acceso para administradores. |
 | Historial | Consulta de estadías por placa, código, plaza o fecha. |
 
-## Instalación local
+## Instalar el servidor
 
-1. Instala JDK 21 o compatible y MySQL 8.4. Abre la carpeta que contiene `pom.xml` en Apache NetBeans.
+Haz estos pasos solo en la computadora que ejecutará BoxPark.
+
+1. Instala **JDK 21** y **MySQL 8.4**. En GitHub, elige **Code → Download ZIP**, descomprime el proyecto y abre en Apache NetBeans la carpeta que contiene `pom.xml`. Si ya clonaste el repositorio, usa esa copia.
 2. Abre [database/boxpark.sql](database/boxpark.sql) en MySQL Workbench y ejecútalo con una cuenta que tenga permiso para crear tablas. El script crea la base, las tablas y los datos ficticios. Se puede volver a ejecutar sobre la misma versión sin borrar registros.
 3. Usa una cuenta de MySQL con acceso de lectura y escritura a `boxpark`. Puedes crearla con una cuenta administradora si todavía no existe:
 
@@ -34,7 +51,16 @@ Sistema web universitario de gestión de estacionamiento. Registra vehículos y 
    server.port=8081
    ```
 
-5. En NetBeans, ejecuta el objetivo Maven `spring-boot:run`. También puedes empaquetarlo con `./mvnw package` en Linux o `mvnw.cmd package` en Windows y ejecutar `java -jar target/boxpark-0.0.1-SNAPSHOT.war` desde la raíz. Abre [localhost:8081/login](http://localhost:8081/login).
+5. En NetBeans, ejecuta el objetivo Maven `spring-boot:run`. Cuando aparezca `Started BoxparkApplication` en **Output**, abre [localhost:8081/login](http://localhost:8081/login).
+
+Si prefieres ejecutarlo sin NetBeans, usa **Maven Wrapper** desde la raíz del proyecto. Elige el comando de tu sistema:
+
+| Sistema | Comando |
+| --- | --- |
+| Linux o macOS | `./mvnw spring-boot:run` |
+| Windows (PowerShell) | `.\mvnw.cmd spring-boot:run` |
+
+También puedes ejecutar el objetivo Maven `package` con el wrapper y arrancar el WAR desde la raíz con `java -jar target/boxpark-0.0.1-SNAPSHOT.war`. Si el puerto 8081 ya está ocupado, detén la instancia anterior de BoxPark antes de arrancar otra.
 
 ### Cuentas web de demostración
 
