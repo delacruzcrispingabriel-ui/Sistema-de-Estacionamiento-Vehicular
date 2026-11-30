@@ -1,91 +1,109 @@
 # BoxPark
 
-BoxPark es un proyecto universitario para gestionar un estacionamiento de **24 plazas**. Desde el navegador, el personal registra entradas y salidas, ubica vehículos en el croquis, cobra por tiempo y marca su asistencia.
+Sistema universitario de gestión de estacionamiento con **24 plazas**. Permite registrar vehículos, asignar plazas, calcular cobros por tiempo, emitir boletas internas y marcar la asistencia del personal.
 
-[Abrir desde otra PC](#abrir-desde-otra-pc-sin-instalar-nada) · [Instalar el servidor](#instalar-el-servidor) · [Cuentas de demostración](#cuentas-web-de-demostración)
+## Instalar BoxPark en otra PC
 
-## Abrir desde otra PC sin instalar nada
+Esta guía usa **Windows** como ejemplo. MySQL y BoxPark se ejecutan en la misma computadora donde abrirás el sistema.
 
-En la otra PC solo hace falta **un navegador**. Una computadora anfitriona ejecuta BoxPark y MySQL. Todas las computadoras que abran la misma dirección verán los mismos datos.
+### 1. Descargar el proyecto y preparar los programas
 
-1. En la **PC anfitriona**, inicia MySQL y BoxPark. Comprueba que abre en [localhost:8081/login](http://localhost:8081/login).
-2. Conecta ambas computadoras a la **misma red local**, por Wi-Fi o cable. En la PC anfitriona, busca su dirección **IPv4** en los detalles de la conexión de red.
-3. En la **otra PC**, abre `http://IP_DE_LA_PC_ANFITRIONA:8081/login`. Por ejemplo, si la IP de la anfitriona es `192.168.1.50`, abre `http://192.168.1.50:8081/login`.
-4. Entra con una de las [cuentas de demostración](#cuentas-web-de-demostración). Mantén la PC anfitriona encendida y deja BoxPark en ejecución durante la demostración.
+1. En GitHub, pulsa **Code → Download ZIP** y extrae el archivo. Abre la carpeta extraída que contiene `pom.xml`, `src` y `database`.
+2. Instala **JDK 21** y **MySQL Server 8.4**. Durante la instalación de MySQL, deja el puerto **3306** si está disponible y anota la clave que elijas para `root`.
+3. Instala **MySQL Workbench** para importar el SQL. Workbench es el cliente gráfico. Comprueba que tu conexión apunta al servidor de esta PC en `127.0.0.1:3306`.
+4. Si vas a trabajar desde **Apache NetBeans**, usa **File → Open Project…** y elige la carpeta que contiene `pom.xml`. Para ejecutarlo desde PowerShell, puedes omitir NetBeans.
 
-Si abre en la anfitriona pero la otra PC no se conecta, revisa que ambas estén en la misma red, que el firewall de la anfitriona permita el puerto **TCP 8081** en esa red privada y que BoxPark escuche en la red local. Si lo configuraste para escuchar solo en `127.0.0.1`, cambia `server.address` a `0.0.0.0` en la configuración local y reinicia. El acceso de los navegadores usa el puerto web **8081**. MySQL se queda en la anfitriona.
+En PowerShell, puedes comprobar Java con `java -version`. Si el comando falla o detecta otra versión, revisa que `JAVA_HOME` apunte a la carpeta del JDK y que su carpeta `bin` esté en el `PATH`. Abre una terminal nueva después de cambiar esas variables.
 
-Para compartirlo **fuera de esa red**, hace falta una instancia desplegada en un servidor accesible desde internet. GitHub contiene el código fuente y el script SQL. Para esta entrega, la opción más sencilla es hacer la demostración en la misma red.
+### 2. Crear la base de datos
 
-## Módulos
-
-| Módulo | Funciones |
-| --- | --- |
-| Panel | Ingresos del día, ocupación y vehículos con mayor permanencia. |
-| Mapa y estadías | Croquis interactivo de 24 plazas, compatibilidad por tamaño y códigos de estadía. |
-| Vehículos | Alta, búsqueda, filtros por marca, color, tipo y estado, edición, desactivación y reactivación del catálogo. |
-| Tarifario | Cinco categorías con tarifa inicial de S/ 1.00 por hora. Edición para administradores. |
-| Cobros y boletas | Salida, pago con efectivo, Yape, Plin o tarjeta, vuelto y comprobante imprimible. |
-| Asistencia y empleados | Apertura y cierre de jornadas. Alta y gestión de acceso para administradores. |
-| Historial | Consulta de estadías por placa, código, plaza o fecha. |
-
-## Instalar el servidor
-
-Haz estos pasos solo en la computadora que ejecutará BoxPark.
-
-1. Instala **JDK 21** y **MySQL 8.4**. En GitHub, elige **Code → Download ZIP**, descomprime el proyecto y abre en Apache NetBeans la carpeta que contiene `pom.xml`. Si ya clonaste el repositorio, usa esa copia.
-2. Abre [database/boxpark.sql](database/boxpark.sql) en MySQL Workbench y ejecútalo con una cuenta que tenga permiso para crear tablas. El script crea la base, las tablas y los datos ficticios. Se puede volver a ejecutar sobre la misma versión sin borrar registros.
-3. Usa una cuenta de MySQL con acceso de lectura y escritura a `boxpark`. Puedes crearla con una cuenta administradora si todavía no existe:
+1. Abre MySQL Workbench y conéctate con **`root`** o con una cuenta administradora de **esa PC**.
+2. Abre [`database/boxpark.sql`](database/boxpark.sql) con **File → Open SQL Script** y pulsa **Run** sin seleccionar texto para ejecutar el archivo completo.
+3. Comprueba que se creó la base y que hay datos de prueba. En una pestaña SQL nueva, ejecuta:
 
    ```sql
-   CREATE USER 'boxpark_app'@'localhost' IDENTIFIED BY 'REEMPLAZA_CON_TU_CLAVE';
-   GRANT SELECT, INSERT, UPDATE, DELETE ON boxpark.* TO 'boxpark_app'@'localhost';
+   SHOW TABLES FROM boxpark;
+   SELECT COUNT(*) AS plazas FROM boxpark.spots;
+   SELECT username, display_name FROM boxpark.employees ORDER BY username;
    ```
 
-4. Crea `config/application.properties` al lado de `pom.xml`, desde donde se ejecutará Maven. Git ignora ese archivo.
+   Una instalación limpia debe mostrar siete tablas, **24 plazas** y ocho cuentas de demostración. El script puede ejecutarse otra vez sobre una base instalada con el mismo esquema. Los datos de demostración existentes se conservan. Los registros que hiciste en otra PC solo se trasladan si importas un respaldo de esa base.
 
-   ```properties
-   spring.datasource.url=jdbc:mysql://localhost:3306/boxpark
-   spring.datasource.username=boxpark_app
-   spring.datasource.password=REEMPLAZA_CON_TU_CLAVE
-   server.port=8081
-   ```
+### 3. Crear el usuario de MySQL para la aplicación
 
-5. En NetBeans, ejecuta el objetivo Maven `spring-boot:run`. Cuando aparezca `Started BoxparkApplication` en **Output**, abre [localhost:8081/login](http://localhost:8081/login).
+En una pestaña nueva de Workbench, todavía conectado como administrador, elige una clave propia. Sustituye el texto entre comillas y ejecuta:
 
-Si prefieres ejecutarlo sin NetBeans, usa **Maven Wrapper** desde la raíz del proyecto. Elige el comando de tu sistema:
+```sql
+CREATE USER 'boxpark_app'@'localhost'
+IDENTIFIED BY 'REEMPLAZA_CON_TU_CLAVE';
 
-| Sistema | Comando |
-| --- | --- |
-| Linux o macOS | `./mvnw spring-boot:run` |
-| Windows (PowerShell) | `.\mvnw.cmd spring-boot:run` |
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON boxpark.* TO 'boxpark_app'@'localhost';
+```
 
-También puedes ejecutar el objetivo Maven `package` con el wrapper y arrancar el WAR desde la raíz con `java -jar target/boxpark-0.0.1-SNAPSHOT.war`. Si el puerto 8081 ya está ocupado, detén la instancia anterior de BoxPark antes de arrancar otra.
+Si `boxpark_app` ya existe, conserva su contraseña y ejecuta solo el `GRANT`. Si olvidaste la clave y necesitas cambiarla, ejecuta `ALTER USER 'boxpark_app'@'localhost' IDENTIFIED BY 'TU_NUEVA_CLAVE';` con tu cuenta administradora.
 
-### Cuentas web de demostración
+La cuenta `root` se usa para preparar MySQL. La cuenta `boxpark_app` la usa el servidor de BoxPark. El usuario `admin` de la página es una cuenta distinta.
 
-| Usuario | Contraseña | Rol |
+### 4. Guardar la conexión de BoxPark
+
+En la raíz del proyecto, al lado de `pom.xml`, crea la carpeta `config` y guarda dentro el archivo `application.properties`. En Windows, verifica que el nombre termine en `.properties`.
+
+```text
+boxpark/
+├── pom.xml
+├── config/
+│   └── application.properties
+├── database/
+│   └── boxpark.sql
+└── src/
+```
+
+Pega estas líneas y sustituye `REEMPLAZA_CON_TU_CLAVE` por la misma contraseña de `boxpark_app`:
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/boxpark
+spring.datasource.username=boxpark_app
+spring.datasource.password=REEMPLAZA_CON_TU_CLAVE
+spring.jpa.hibernate.ddl-auto=none
+server.port=8081
+```
+
+Si MySQL usa otro puerto, modifica el `3306` de la URL. El puerto `8081` corresponde a BoxPark. Guarda tus credenciales en **`config/application.properties`**, que Git ignora. El archivo `src/main/resources/application.properties` contiene la configuración general del proyecto.
+
+### 5. Iniciar y abrir BoxPark
+
+Deja **MySQL Server** en ejecución. Puedes cerrar Workbench después de importar el SQL.
+
+- **NetBeans.** Haz clic derecho en el proyecto → **Run Maven → Goals…**. Escribe `spring-boot:run` y pulsa **OK**.
+- **Windows con PowerShell.** Abre la terminal en la carpeta donde está `pom.xml` y ejecuta:
+
+  ```powershell
+  .\mvnw.cmd spring-boot:run
+  ```
+
+- **Linux o macOS.** Desde la misma carpeta, ejecuta `bash ./mvnw spring-boot:run`.
+
+Maven Wrapper descarga las dependencias la primera vez, así que ese arranque necesita internet. BoxPark usa Tomcat integrado. Cuando veas `HikariPool-1 - Added connection` y `Started BoxparkApplication`, abre **[http://localhost:8081/login](http://localhost:8081/login)** en esa PC. Deja la ejecución abierta mientras uses el sistema.
+
+### Cuentas de demostración
+
+| Usuario en BoxPark | Contraseña | Rol |
 | --- | --- | --- |
 | `admin` | `BoxPark!2026` | Administrador |
 | `operador` | `Operador!2026` | Operador |
+| `lucia.paredes`, `mateo.salas`, `camila.torres`, `diego.ramirez`, `sofia.medina`, `andres.vega` | `Turno!2026` | Operador |
 
-También puedes entrar con `lucia.paredes`, `mateo.salas`, `camila.torres`, `diego.ramirez`, `sofia.medina` o `andres.vega`. Son cuentas de operador con contraseña de demostración `Turno!2026`. En una base existente, puedes volver a ejecutar el SQL para incorporarlas.
+Para probar los módulos, inicia una jornada en **Asistencia**, asigna una plaza desde **Mapa y estadías** y localiza el vehículo en **Vehículos**. Registra su salida en **Cobros y boletas**, revisa el comprobante y finaliza la jornada. A S/ 1.00 por hora, una estadía de 90 minutos cuesta S/ 1.50.
 
-## Recorrido de demostración
+### Si algo falla
 
-1. Inicia la jornada en **Asistencia**.
-2. Registra un vehículo en **Vehículos** o selecciona una de las placas de ejemplo.
-3. En **Mapa y estadías**, asigna una plaza compatible. Usa `A-01` para motos o `D-04` para una miniván.
-4. Busca el vehículo por placa o consulta su código en el plano. Luego abre **Cobros y boletas**, registra la salida y consulta la boleta.
-5. Revisa los ingresos en **Inicio** y finaliza tu jornada.
-
-La estadía conserva la tarifa de entrada. El total se calcula por segundo y se redondea a céntimos. Una visita de 90 minutos a S/ 1.00 por hora cuesta S/ 1.50. El pago y el cierre de la estadía se guardan juntos. La boleta es un comprobante interno académico.
-
-## Estructura
-
-- `src/main/java/com/boxpark/app` contiene los controladores Spring MVC, el acceso por sesión y el servicio transaccional.
-- `src/main/webapp/WEB-INF` contiene las páginas JSP, los fragmentos y las etiquetas reutilizables.
-- `src/main/resources/static/assets` contiene CSS, JavaScript y el fondo del login.
-- `database/boxpark.sql` contiene el esquema y los datos iniciales.
-
-El proyecto usa Spring Boot 4.2, Spring MVC, JSP/JSTL, MySQL Connector/J y Maven. Spring configura el `DataSource` y el servicio ejecuta consultas parametrizadas mediante `JdbcTemplate`.
+| Mensaje | Qué revisar |
+| --- | --- |
+| `Unknown database 'boxpark'` | Importa el SQL en el mismo servidor y puerto que indica `spring.datasource.url`. |
+| `Table 'boxpark.employees' doesn't exist` | Ejecuta el script completo y verifica con `SHOW TABLES FROM boxpark;`. |
+| `Access denied for user 'boxpark_app'` | Revisa que la contraseña en `config/application.properties` coincida con MySQL. |
+| `Communications link failure` | Comprueba que MySQL Server esté iniciado y que la URL tenga el puerto correcto. |
+| `Port 8081 was already in use` | Detén la ejecución anterior de BoxPark o elige otro `server.port` y úsalo en el navegador. |
+| `release version 21 not supported` | Usa JDK 21 en NetBeans y en la terminal. |
+| El navegador dice que no se puede conectar | Espera a ver `Started BoxparkApplication` y revisa que la URL use el puerto configurado para BoxPark. |
