@@ -66,14 +66,27 @@ class ParkingService {
         return db.queryForList("SELECT * FROM vehicles WHERE id=?", id).stream().findFirst();
     }
 
-    List<Map<String, Object>> vehicles(String search) {
+    List<Map<String, Object>> vehicles(String search, String make, String color, String type, String status) {
         String like = "%" + search + "%";
         return db.queryForList("""
                 SELECT v.*,s.spot_code,s.id AS stay_id FROM vehicles v
                 LEFT JOIN stays s ON s.active_vehicle=v.id
                 WHERE CONCAT_WS(' ',v.plate,v.vehicle_type,v.make,v.model,v.color,s.spot_code,
-                    CONCAT('EST-',s.id)) LIKE ? ORDER BY v.enabled DESC,v.plate LIMIT 250
-                """, like);
+                    CONCAT('EST-',s.id)) LIKE ?
+                  AND (?='' OR v.make=?)
+                  AND (?='' OR v.color=?)
+                  AND (?='' OR v.vehicle_type=?)
+                  AND (?='' OR (?='active' AND v.enabled) OR (?='inactive' AND NOT v.enabled))
+                ORDER BY v.enabled DESC,v.plate LIMIT 250
+                """, like, make, make, color, color, type, type, status, status, status);
+    }
+
+    List<String> vehicleMakes() {
+        return db.queryForList("SELECT DISTINCT make FROM vehicles ORDER BY make", String.class);
+    }
+
+    List<String> vehicleColors() {
+        return db.queryForList("SELECT DISTINCT color FROM vehicles ORDER BY color", String.class);
     }
 
     List<Map<String, Object>> active() {

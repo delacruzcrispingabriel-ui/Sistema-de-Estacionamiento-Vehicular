@@ -117,3 +117,7 @@ th { color:var(--muted) }
   .sidebar,.topbar,.page-title,.alert,.receipt button,.receipt > a { display:none }
   .receipt { border:0; width:100% }
 }
+
+.vehicle-search { display:grid }
+.vehicle-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem }
+@media (min-width:768px) { .vehicle-filters { grid-template-columns:repeat(4,minmax(0,1fr)) } }

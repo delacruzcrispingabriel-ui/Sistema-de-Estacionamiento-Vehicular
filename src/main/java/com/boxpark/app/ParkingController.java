@@ -42,8 +42,17 @@ class ParkingController {
     }
 
     @GetMapping("/vehiculos")
-    String vehicles(@RequestParam(defaultValue = "") String q, @RequestParam(defaultValue = "0") long editar, Model model) {
-        model.addAttribute("vehicles", parking.vehicles(q.strip()));
+    String vehicles(@RequestParam(defaultValue = "") String q, @RequestParam(defaultValue = "") String marca,
+                    @RequestParam(defaultValue = "") String color, @RequestParam(defaultValue = "") String tipo,
+                    @RequestParam(defaultValue = "") String estado, @RequestParam(defaultValue = "0") long editar,
+                    Model model) {
+        model.addAttribute("vehicles", parking.vehicles(q.strip(), marca, color, tipo, estado));
+        model.addAttribute("makes", parking.vehicleMakes());
+        model.addAttribute("colors", parking.vehicleColors());
+        model.addAttribute("selectedMake", marca);
+        model.addAttribute("selectedColor", color);
+        model.addAttribute("selectedType", tipo);
+        model.addAttribute("selectedStatus", estado);
         model.addAttribute("rates", parking.rates());
         model.addAttribute("q", q);
         if (editar != 0) {
